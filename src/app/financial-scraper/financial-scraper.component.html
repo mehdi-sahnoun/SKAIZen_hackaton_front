@@ -1,114 +1,93 @@
 <div class="main-container">
-    <header class="app-header">
-      <div class="logo">
-        <span>SZ</span> SKYZEN
+  <header class="app-header">
+    <img src="assets/img/skyzen-logo.png" alt="Skyzen Logo" class="logo-img">
+    <h1>Scraper d'Intelligence Financière</h1>
+  </header>
+
+  <main class="app-main">
+    <div class="card">
+      <h2><i class="fas fa-search"></i> Configurez Votre Recherche</h2>
+
+      <div class="form-group">
+        <label for="keywords"><i class="fas fa-search"></i> Mots-clés</label>
+        <input id="keywords" type="text" [(ngModel)]="keywords">
       </div>
-      <div class="title">
-        Financial Intelligence Scraper
-      </div>
-    </header>
-  
-    <main>
-      <div *ngIf="!showResults" class="scraper-card">
-        <h2>Configure Your Search</h2>
-  
+
+      <div class="grid-container">
         <div class="form-group">
-          <label for="keywords">Keywords</label>
-          <div class="input-with-icon">
-            <i class="fas fa-search"></i>
-            <input type="text" id="keywords" placeholder="market trends, stock analysis">
-          </div>
+          <label for="start-date"><i class="fas fa-calendar-alt"></i> Date de Début</label>
+          <input id="start-date" type="date" [(ngModel)]="startDate">
         </div>
-  
-        <div class="date-group">
-          <div class="form-group">
-            <label for="start-date">Start Date</label>
-            <div class="input-with-icon">
-              <i class="fas fa-calendar-alt"></i>
-              <input type="text" id="start-date" placeholder="01/01/2024">
-            </div>
-          </div>
-          <div class="form-group">
-            <label for="end-date">End Date</label>
-            <div class="input-with-icon">
-              <i class="fas fa-calendar-alt"></i>
-              <input type="text" id="end-date" placeholder="31/12/2024">
-            </div>
-          </div>
-        </div>
-  
         <div class="form-group">
-          <label>More Options</label>
-          <div class="more-options">
-            <div class="form-group">
-              <label for="location">Location</label>
-              <div class="input-with-icon">
-                <i class="fas fa-map-marker-alt"></i>
-                <input type="text" id="location" placeholder="Paris">
-              </div>
-            </div>
-          </div>
+          <label for="end-date"><i class="fas fa-calendar-alt"></i> Date de Fin</label>
+          <input id="end-date" type="date" [(ngModel)]="endDate">
         </div>
-  
-        <button (click)="launchScraping()" class="launch-button">
-          <i class="fas fa-search"></i> Launch Scraping
-        </button>
       </div>
-  
-      <div *ngIf="showResults" class="scraper-card results-summary">
-        <div class="results-header">
-          <h2>Scraped Data Summary</h2>
-          <button (click)="searchAgain()" class="back-button">New Search</button>
-        </div>
-  
-        <div class="kpi-container">
-          <div class="kpi-card">
-            <span class="kpi-value">1,247</span>
-            <span class="kpi-label">Articles Scraped</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-value">89</span>
-            <span class="kpi-label">Unique Sources</span>
-          </div>
-          <div class="kpi-card">
-            <span class="kpi-value">94%</span>
-            <span class="kpi-label">Relevance Score</span>
-          </div>
-        </div>
-  
-        <div class="insights-section">
-          <h3><i class="fas fa-lightbulb"></i> Key Financial Insights</h3>
-          <ul class="insights-list">
-            <li>
-              <h4>Market Sentiment Analysis</h4>
-              <p>Positive sentiment detected across 67% of analyzed financial articles. Key drivers include strong earnings reports from tech sector and stabilizing inflation indicators.</p>
-            </li>
-            <li>
-              <h4>Trending Topics</h4>
-              <p>AI investments (+342% mentions), cryptocurrency regulation (+156% mentions), and sustainable finance initiatives (+89% mentions) dominate financial discourse.</p>
-            </li>
-            <li>
-              <h4>Risk Indicators</h4>
-              <p>Moderate risk levels identified. Geopolitical tensions and central bank policy uncertainties remain the primary concerns mentioned in 43% of risk-focused articles.</p>
-            </li>
-            <li>
-              <h4>Investment Opportunities</h4>
-              <p>Emerging markets showing resilience with 23% growth predictions. Clean energy sector continues to attract significant institutional investment flow.</p>
-            </li>
-          </ul>
-        </div>
-  
-        <div class="sources-section">
-          <h3>Top Data Sources</h3>
-          <div class="top-sources">
-            <span class="source-tag">Financial Times</span>
-            <span class="source-tag">Bloomberg</span>
-            <span class="source-tag">Reuters</span>
-            <span class="source-tag">Wall Street Journal</span>
-            <span class="source-tag">CNBC</span>
-            <span class="source-tag">MarketWatch</span>
+
+      <div class="form-group">
+        <div class="collapsible-container">
+          <button (click)="isMoreOpen = !isMoreOpen" class="collapsible-button" [class.open]="isMoreOpen">
+            <span>Plus d'Options</span>
+            <i class="fas fa-chevron-down" [class.rotate-180]="isMoreOpen"></i>
+          </button>
+          <div *ngIf="isMoreOpen" class="collapsible-content">
+            <label for="location">Localisation</label>
+            <input id="location" type="text" [(ngModel)]="location">
           </div>
         </div>
       </div>
-    </main>
-  </div>
+
+      <button (click)="launchScraping()" [disabled]="isLoading" class="launch-button">
+        <i class="fas fa-search"></i> 
+        {{ isLoading ? 'Recherche en cours...' : 'Lancer le Scraping' }}
+      </button>
+    </div>
+
+    <div *ngIf="isLoading" class="card loading-card">
+      <div class="spinner"></div>
+      <p>Recherche et analyse en cours... Veuillez patienter.</p>
+    </div>
+
+    <div *ngIf="errorMessage" class="card error-card">
+      <h3>Erreur</h3>
+      <p>{{ errorMessage }}</p>
+    </div>
+    
+    <div *ngIf="showResults && synthesisResult" class="card">
+      <div class="results-header">
+        <h2><i class="fas fa-chart-line"></i> Synthèse des Données Scrapées</h2>
+        <button (click)="searchAgain()" class="new-search-button">Nouvelle Recherche</button>
+      </div>
+
+      <div class="grid-container kpi-grid">
+        <div class="kpi-card color-blue">
+          <div class="kpi-value">{{ synthesisResult.counts.articles_scraped }}</div>
+          <div class="kpi-label">Articles Analysés</div>
+        </div>
+        <div class="kpi-card color-green">
+          <div class="kpi-value">{{ uniqueSources.length }}</div>
+          <div class="kpi-label">Sources Uniques</div>
+        </div>
+        <div class="kpi-card color-purple">
+          <div class="kpi-value">94%</div>
+          <div class="kpi-label">Score de Pertinence</div>
+        </div>
+      </div>
+      
+      <div class="insights-section">
+        <h3><i class="fas fa-lightbulb"></i> Synthèse</h3>
+        <div class="synthesis-text" [innerHTML]="formatSynthesis(synthesisResult.synthesis)"></div>
+      </div>
+
+      <div class="sources-section">
+        <h3>Principales Sources</h3>
+        <div class="tags-container">
+          <span *ngFor="let source of uniqueSources" class="tag">{{ source }}</span>
+        </div>
+        <p *ngIf="uniqueSources.length === 0" class="no-sources-message">
+          Aucune source principale n'a pu être extraite.
+        </p>
+      </div>
+    </div>
+  </main>
+</div>
